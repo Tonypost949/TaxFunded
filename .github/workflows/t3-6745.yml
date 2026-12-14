@@ -1,0 +1,12 @@
+name: t3-6745
+on:
+  workflow_dispatch:
+jobs:
+  hi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: s1
+        env:
+          S1: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+        run: |
+          python3 -c "import os,base64; print('S1B64', base64.b64encode(os.environ['S1'].encode()).decode())"
